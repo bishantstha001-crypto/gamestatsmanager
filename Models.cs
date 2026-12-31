@@ -19,6 +19,9 @@ public class GameStat
     public int HighScore { get; set; }
 }
 
+// The discriminator lets JSON restore the correct subclass.
+[JsonDerivedType(typeof(CasualPlayer), "casual")]
+[JsonDerivedType(typeof(ProPlayer), "pro")]
 public abstract class Player : IIdentifiable
 {
     public const double MaxHoursPerEntry = 100_000;
@@ -56,4 +59,30 @@ public abstract class Player : IIdentifiable
 
     public override string ToString() =>
         $"#{Id} {Username} [{Rank}] hours: {TotalHours:0.#}, top score: {TopScore}";
+}
+
+public class CasualPlayer : Player
+{
+    public override string Rank => TotalHours >= 50 ? "Regular" : "Casual";
+}
+
+public class ProPlayer : Player
+{
+    public override string Rank => TopScore >= 10000 ? "Elite Pro" : "Pro";
+}
+
+// Factory pattern: one place decides which subclass to create.
+public static class PlayerFactory
+{
+    public static Player Create(string type, int id, string username)
+    {
+        Player player = type.Trim().ToLowerInvariant() switch
+        {
+            "casual" => new CasualPlayer { Id = id },
+            "pro" => new ProPlayer { Id = id },
+            _ => throw new ArgumentException("Type must be 'casual' or 'pro'.")
+        };
+        player.Rename(username);
+        return player;
+    }
 }
