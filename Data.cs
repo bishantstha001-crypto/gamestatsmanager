@@ -23,3 +23,29 @@ public class Repository<T> where T : class, IIdentifiable
 
     public void ReserveUpTo(int id) => LastId = Math.Max(LastId, id);
 }
+
+public interface ILogger
+{
+    void Log(string message);
+}
+
+// Appends one timestamped line to a text file for each action.
+public class FileLogger : ILogger
+{
+    private readonly string _path;
+
+    public FileLogger(string path) => _path = path;
+
+    public void Log(string message)
+    {
+        try
+        {
+            File.AppendAllText(_path,
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {message}{Environment.NewLine}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"Warning: could not write log ({ex.Message})");
+        }
+    }
+}
