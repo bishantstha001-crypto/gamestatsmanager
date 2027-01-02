@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace GameStats;
+﻿namespace GameStats;
 
 public static class Search
 {
@@ -28,5 +24,28 @@ public static class Search
             if (p.Username.Equals(wanted, StringComparison.OrdinalIgnoreCase))
                 return p;
         return null;
+    }
+}
+
+public static class Sorter
+{
+    // Manual merge sort: O(n log n) and stable. Returns a new list.
+    public static List<T> MergeSort<T>(IEnumerable<T> items, Comparison<T> compare)
+    {
+        var list = items.ToList();
+        if (list.Count <= 1) return list;
+
+        int mid = list.Count / 2;
+        var left = MergeSort(list.GetRange(0, mid), compare);
+        var right = MergeSort(list.GetRange(mid, list.Count - mid), compare);
+
+        // Merge: repeatedly take the smaller front item.
+        var result = new List<T>(list.Count);
+        int i = 0, j = 0;
+        while (i < left.Count && j < right.Count)
+            result.Add(compare(left[i], right[j]) <= 0 ? left[i++] : right[j++]);
+        result.AddRange(left.Skip(i));
+        result.AddRange(right.Skip(j));
+        return result;
     }
 }
