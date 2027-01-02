@@ -49,3 +49,22 @@ public static class Sorter
         return result;
     }
 }
+
+// Strategy pattern: each report supplies its own ordering rule.
+public interface IReportStrategy
+{
+    string Title { get; }
+    int Compare(Player a, Player b);
+}
+
+public class MostActiveReport : IReportStrategy
+{
+    public string Title => "Most Active Players";
+    public int Compare(Player a, Player b) => b.TotalHours.CompareTo(a.TotalHours);
+}
+
+public class TopScoreReport : IReportStrategy
+{
+    public string Title => "Top Scores";
+    public int Compare(Player a, Player b) => b.TopScore.CompareTo(a.TopScore);
+}
